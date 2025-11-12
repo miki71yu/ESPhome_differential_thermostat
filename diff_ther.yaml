@@ -54,8 +54,6 @@ switch:
 one_wire:
   - platform: gpio
     pin: GPIO22
-#    id: spa_temp
-#    id: solar_temp
 
 text_sensor:
   - platform: template
@@ -71,7 +69,7 @@ text_sensor:
 sensor:
   - platform: dallas_temp
 
-    address: "your's sensor address"
+    address: !secret adress1
     id: solar_temp
     name: Solar Temperature
     unit_of_measurement: "°C"
@@ -81,7 +79,7 @@ sensor:
     accuracy_decimals: 1
 
   - platform: dallas_temp
-    address: "your's sensor address"
+    address: !secret adress2
     id: spa_temp
     name: Spa Temperature
     unit_of_measurement: "°C"
@@ -89,6 +87,21 @@ sensor:
     device_class: "temperature"
     state_class: "measurement"
     accuracy_decimals: 1
+
+  - platform: wifi_signal # Reports the WiFi signal strength/RSSI in dB
+    name: "WiFi Signal dB"
+    id: wifi_signal_db
+    update_interval: 60s
+    entity_category: "diagnostic"
+
+  - platform: copy # Reports the WiFi signal strength in %
+    source_id: wifi_signal_db
+    name: "WiFi Signal Percent"
+    filters:
+      - lambda: return min(max(2 * (x + 100.0), 0.0), 100.0);
+    unit_of_measurement: "Signal %"
+    entity_category: "diagnostic"
+    device_class: ""
 
 
 interval:
